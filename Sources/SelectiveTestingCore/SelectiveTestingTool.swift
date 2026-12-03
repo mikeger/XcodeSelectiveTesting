@@ -23,6 +23,7 @@ public final class SelectiveTestingTool {
     private let dryRun: Bool
     private let dot: Bool
     private let verbose: Bool
+    private let quiet: Bool
     private let testPlans: [String]
     private let config: Config?
 
@@ -35,7 +36,8 @@ public final class SelectiveTestingTool {
                 dot: Bool = false,
                 turbo: Bool = false,
                 dryRun: Bool = false,
-                verbose: Bool = false) throws
+                verbose: Bool = false,
+                quiet: Bool = false) throws
     {
         var configCandidates: [Path] = []
         if let suppliedBasePath = basePath.map({ Path($0) }) {
@@ -77,11 +79,21 @@ public final class SelectiveTestingTool {
         self.dot = dot
         self.dryRun = dryRun
         self.verbose = verbose
+        self.quiet = quiet
 
         // Merge CLI test plans with config test plans
         var allTestPlans: [String] = config?.allTestPlans ?? []
         allTestPlans.append(contentsOf: testPlans)
         self.testPlans = allTestPlans
+    }
+
+    /// Logs the result (the affected targets). With `quiet`, it stays at `.info`
+    /// while the CLI raises every other logger to `.error`.
+    private var resultLogger: Logger {
+        guard quiet else { return logger }
+        var resultLogger = logger
+        resultLogger.logLevel = .info
+        return resultLogger
     }
 
     public func run() async throws -> Set<TargetIdentity> {
@@ -185,7 +197,7 @@ public final class SelectiveTestingTool {
                     if verbose { logger.info("Targets to test:") }
 
                     for target in affectedTargets {
-                        logger.info(Logger.Message(stringLiteral: target.description))
+                        resultLogger.info(Logger.Message(stringLiteral: target.description))
                     }
                 }
             }
@@ -196,7 +208,7 @@ public final class SelectiveTestingTool {
                 if verbose { logger.info("Targets to test:") }
 
                 for target in affectedTargets {
-                    logger.info(Logger.Message(stringLiteral: target.description))
+                    resultLogger.info(Logger.Message(stringLiteral: target.description))
                 }
             }
         }

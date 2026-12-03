@@ -40,7 +40,25 @@ struct SelectiveTesting: AsyncParsableCommand {
     @Flag(help: "Produce verbose output")
     var verbose: Bool = false
 
+    @Flag(help: "Only log errors. The result (affected targets, JSON or Dot output) is still printed")
+    var quiet: Bool = false
+
+    func validate() throws {
+        if verbose && quiet {
+            throw ValidationError("--verbose and --quiet cannot be used together")
+        }
+    }
+
     mutating func run() async throws {
+        if quiet {
+            // Must run before any logger is created: loggers are global lazy constants.
+            LoggingSystem.bootstrap { label in
+                var handler = StreamLogHandler.standardError(label: label)
+                handler.logLevel = .error
+                return handler
+            }
+        }
+
         let tool = try SelectiveTestingTool(baseBranch: baseBranch,
                                             basePath: basePath,
                                             testPlans: testPlan,
@@ -50,7 +68,8 @@ struct SelectiveTesting: AsyncParsableCommand {
                                             dot: dot,
                                             turbo: turbo,
                                             dryRun: dryRun,
-                                            verbose: verbose)
+                                            verbose: verbose,
+                                            quiet: quiet)
         let _ = try await tool.run()
     }
 }

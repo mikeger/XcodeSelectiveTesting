@@ -415,7 +415,8 @@ extension WorkspaceInfo {
             return false
         }
 
-        let versionString = try Shell.execOrFail("swift --version")
+        // swift-driver prints its version to stderr: capture it instead of letting it leak to the terminal.
+        let versionString = try Shell.execOrFail("swift --version 2>&1")
         let range = NSRange(versionString.startIndex..<versionString.endIndex, in: versionString)
         if let match = regex.firstMatch(in: versionString, options: [], range: range),
            let majorVersionRange = Range(match.range(at: 1), in: versionString),
