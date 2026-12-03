@@ -167,6 +167,7 @@ This is the hardest part: dealing with obscure Xcode formats. But if we get that
 - `--dot`: Output dependency graph in Dot (Graphviz) format. To be used with Graphviz: `brew install graphviz`, then `xcode-selective-test --dot | dot -Tsvg > output.svg && open output.svg`
 - `--turbo`: Turbo mode: run tests only for directly affected targets.
 - `--verbose`: Provide verbose output.
+- `--quiet`: Only log errors. The result (affected targets, `--json` or `--dot` output) is still printed. Cannot be combined with `--verbose`.
 - `-c, --changed-files`: Provides the list of changed files to take in account. Do not attempt to calculate the changeset.
 
 ## Configuration file `.xcode-selective-testing.yml`

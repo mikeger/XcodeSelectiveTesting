@@ -57,10 +57,12 @@ struct SelectiveTestingPlugin: CommandPlugin {
                 }
 
                 if !testPlans.isEmpty {
-                    if testPlans.count == 1 {
-                        print("Using \(testPlans[0].url.path()) test plan")
-                    } else {
-                        print("Using \(testPlans.count) test plans")
+                    if !toolArguments.contains("--quiet") {
+                        if testPlans.count == 1 {
+                            print("Using \(testPlans[0].url.path()) test plan")
+                        } else {
+                            print("Using \(testPlans.count) test plans")
+                        }
                     }
 
                     for testPlan in testPlans {
