@@ -19,36 +19,23 @@ extension PBXBuildFile {
             return []
         }
         
-        let paths: [String] = switch file {
+        let paths: [Path] = switch file {
         case let group as PBXGroup:
-            group.children.compactMap { $0.path }
-        default:
-            if let path = file.path {
-                [path]
-            } else {
-                []
+            group.children.compactMap { child in
+                child.path.map { childPath in
+                    ((try? group.parent?.fullPath(sourceRoot: projectFolder)) ?? projectFolder) + childPath
+                }
             }
+        default:
+            ((try? file.fullPath(sourceRoot: projectFolder)) ?? nil).map { [$0] } ?? []
         }
-        
+
         guard paths.count > 0 else {
             logger.warning("File without paths: self=\(self), \n self.file=\(String(describing: file)), \n self.product=\(String(describing: product))")
             return []
         }
-        
-        var intermediatePath = Path()
 
-        var parent = file.parent
-
-        while parent?.path != nil {
-            if let parentPath = parent?.path {
-                intermediatePath = Path(parentPath) + intermediatePath
-            }
-            parent = parent?.parent
-        }
-
-        return paths.map {
-            projectFolder + intermediatePath + $0
-        }
+        return paths
     }
 }
 
@@ -56,6 +43,14 @@ extension PBXNativeTarget {
     func canProduce(_ productName: String) -> Bool {
         if productNameWithExtension()?.lowercased() == productName.lowercased() {
             return true
+        }
+
+        // Prebuilt binary of this target, e.g. from the Tuist binary cache
+        let linkedPath = Path(productName)
+        if linkedPath.extension?.lowercased() == "xcframework" {
+            let binaryName = linkedPath.lastComponentWithoutExtension.lowercased()
+            let producedName = productNameWithExtension().map { Path($0).lastComponentWithoutExtension.lowercased() }
+            return binaryName == producedName || binaryName == name.lowercased()
         }
 
         guard let ext = productType?.fileExtension else {
@@ -375,10 +370,11 @@ extension WorkspaceInfo {
                 guard let path = file.file?.path else {
                     return
                 }
+                let productName = Path(path).lastComponent
 
                 for (proj, projPath) in allProjects {
                     for someTarget in proj.pbxproj.nativeTargets {
-                        if someTarget.canProduce(path) {
+                        if someTarget.canProduce(productName) {
                             dependsOn.insert(targetIdentity,
                                              dependOn: TargetIdentity.project(path: projPath, target: someTarget))
                         }

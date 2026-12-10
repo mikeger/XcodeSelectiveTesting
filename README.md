@@ -136,6 +136,8 @@ Root
 └── Sources
 ```
 
+Updating a remote Swift package changes only `Package.resolved`. The packages whose versions changed there are considered changed, together with the targets built from their checkouts in `.build/checkouts` next to it (e.g. Tuist projects of remote packages).
+
 ### 2. Build the dependency graph
 
 Going from the project to its dependencies, to its dependencies, to dependencies of the dependencies, ...

@@ -9,8 +9,10 @@ import Workspace
 
 public extension WorkspaceInfo {
     func affectedTargets(changedFiles: Set<Path>,
+                         changedFolders: Set<Path> = [],
                          incldueIndirectlyAffected: Bool = true) -> Set<TargetIdentity> {
         let directlyChanged = directlyChangedTargets(changedFiles: changedFiles)
+            .union(targetsInside(changedFolders))
 
         if incldueIndirectlyAffected {
             let indirectlyAffected = indirectlyAffectedTargets(targets: directlyChanged)
@@ -35,6 +37,22 @@ public extension WorkspaceInfo {
         }
 
         return result
+    }
+
+    private func targetsInside(_ changedFolders: Set<Path>) -> Set<TargetIdentity> {
+        let prefixes = changedFolders.map { $0.string + "/" }
+        guard !prefixes.isEmpty else {
+            return []
+        }
+
+        func isInside(_ path: Path) -> Bool {
+            prefixes.contains { path.string.hasPrefix($0) }
+        }
+
+        let targetsWithFiles = files.filter { _, paths in paths.contains(where: isInside) }.keys
+        let targetsWithFolders = folders.filter { path, _ in isInside(path) }.values
+
+        return Set(targetsWithFiles).union(targetsWithFolders)
     }
 
     func directlyAffectedTargets(targets: Set<TargetIdentity>) -> Set<TargetIdentity> {
