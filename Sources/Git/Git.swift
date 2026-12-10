@@ -31,7 +31,6 @@ public struct Git {
         return Set(result.components(separatedBy: .newlines).map { gitRoot + $0 })
     }
 
-    /// Contents of the file at `path` in `revision`, or `nil` when the file does not exist there
     public func contents(of path: Path, at revision: String) throws -> String? {
         let object = "\(revision):./\(path.lastComponent)".shellQuoted
         let directory = path.parent().string.shellQuoted

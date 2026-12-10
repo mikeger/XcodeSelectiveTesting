@@ -19,8 +19,6 @@ extension PBXBuildFile {
             return []
         }
         
-        // Resolve paths through the whole group chain and the source tree of every element:
-        // groups without a path (e.g. virtual groups) must not cut off the paths of their ancestors.
         let paths: [Path] = switch file {
         case let group as PBXGroup:
             group.children.compactMap { child in
@@ -47,8 +45,7 @@ extension PBXNativeTarget {
             return true
         }
 
-        // A prebuilt .xcframework named after the target is a binary of this target
-        // (e.g. external dependencies precompiled by the Tuist binary cache)
+        // Prebuilt binary of this target, e.g. from the Tuist binary cache
         let linkedPath = Path(productName)
         if linkedPath.extension?.lowercased() == "xcframework" {
             let binaryName = linkedPath.lastComponentWithoutExtension.lowercased()
@@ -373,7 +370,6 @@ extension WorkspaceInfo {
                 guard let path = file.file?.path else {
                     return
                 }
-                // Binaries may be referenced by absolute path (e.g. from a binary cache)
                 let productName = Path(path).lastComponent
 
                 for (proj, projPath) in allProjects {

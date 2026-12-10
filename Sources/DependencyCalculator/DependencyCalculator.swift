@@ -8,7 +8,6 @@ import Logging
 import Workspace
 
 public extension WorkspaceInfo {
-    /// - Parameter changedFolders: folders whose every file is considered changed, e.g. checkouts of updated packages
     func affectedTargets(changedFiles: Set<Path>,
                          changedFolders: Set<Path> = [],
                          incldueIndirectlyAffected: Bool = true) -> Set<TargetIdentity> {

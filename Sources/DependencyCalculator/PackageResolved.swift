@@ -3,11 +3,9 @@ import Git
 @preconcurrency import PathKit
 import SelectiveTestShell
 
-/// Pins of a SwiftPM `Package.resolved` (format versions 1, 2 and 3)
 struct PackageResolved {
     struct Pin: Equatable {
         let identity: String
-        /// Name of the package directory in `.build/checkouts`: the last component of the repository URL
         let checkoutName: String
         let state: [String: String]
     }
@@ -25,7 +23,7 @@ struct PackageResolved {
             throw "Failed de-serializing Package.resolved"
         }
 
-        // Version 1 nests the pins in "object" and names the fields differently
+        // Version 1 format
         let pinsJSON = (json["pins"] ?? (json["object"] as? [String: Any])?["pins"]) as? [[String: Any]] ?? []
 
         self.init(pins: pinsJSON.compactMap { pin -> Pin? in
@@ -40,7 +38,6 @@ struct PackageResolved {
         })
     }
 
-    /// Pins added, removed or moved to another version or revision compared to `base`
     func changedPins(since base: PackageResolved) -> [Pin] {
         let identities = Set(pins.keys).union(base.pins.keys).filter { pins[$0] != base.pins[$0] }
 
@@ -49,12 +46,6 @@ struct PackageResolved {
 }
 
 public extension Git {
-    /// Folders with the sources of remote Swift packages whose pins changed in the changed `Package.resolved` files.
-    ///
-    /// SwiftPM (and Tuist) check remote packages out into the git-ignored `.build/checkouts` folder next to
-    /// `Package.resolved`, so bumping a package changes no tracked file of the targets built from it.
-    /// - Parameter baseRevision: revision to compare `Package.resolved` with. Without it every checkout
-    ///   next to a changed `Package.resolved` is considered changed.
     func changedPackageCheckouts(changedFiles: Set<Path>, baseRevision: String?) -> Set<Path> {
         var result = Set<Path>()
 

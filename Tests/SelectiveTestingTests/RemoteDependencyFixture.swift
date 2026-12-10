@@ -4,10 +4,7 @@ import SelectiveTestShell
 import Workspace
 import XcodeProj
 
-/// A workspace laid out the way Tuist integrates remote Swift packages:
-/// package sources are checked out into the git-ignored `Dependencies/.build/checkouts`,
-/// every package gets a generated project in `Derived/` whose main group points into its checkout,
-/// and the app project links the packages as prebuilt `.xcframework`s.
+// Workspace laid out the way Tuist integrates remote Swift packages
 struct RemoteDependencyFixture {
     struct Pin {
         let identity: String
@@ -130,8 +127,6 @@ private extension RemoteDependencyFixture {
         var dependencies: [String] = []
     }
 
-    /// Writes a project whose files sit in a group chain with a path-less (virtual) group in the middle,
-    /// as Tuist generates them: main group (`mainGroupPath`) → "Project" (no path) → "Sources" → ... → file.
     static func writeProject(at path: Path, mainGroupPath: String?, targets: [TargetSpec]) throws {
         let pbxproj = PBXProj()
 
