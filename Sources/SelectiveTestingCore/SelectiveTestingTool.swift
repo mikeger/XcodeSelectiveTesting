@@ -128,8 +128,14 @@ public final class SelectiveTestingTool {
                                                              config: config?.extra,
                                                              exclude: config?.exclude ?? [])
 
-        // 3. Find affected targets
+        // 3. Find affected targets, including the ones built from remote packages updated in Package.resolved
+        let changesetBaseRevision = changedFiles.isEmpty ? (baseBranch ?? "HEAD") : nil
+        let changedPackageCheckouts = Git(path: basePath).changedPackageCheckouts(changedFiles: changeset,
+                                                                                  baseRevision: changesetBaseRevision)
+        if verbose { logger.info("Changed package checkouts: \(changedPackageCheckouts)") }
+
         let affectedTargets = workspaceInfo.affectedTargets(changedFiles: changeset,
+                                                            changedFolders: changedPackageCheckouts,
                                                             incldueIndirectlyAffected: !turbo)
 
         if renderDependencyGraph {

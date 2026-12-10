@@ -136,6 +136,8 @@ Root
 └── Sources
 ```
 
+Remote Swift packages are checked out into the git-ignored `.build/checkouts`, so updating one changes only `Package.resolved`. When `Package.resolved` changes, the packages whose pins changed compared to the base branch are considered changed as a whole: every target built from their checkout next to `Package.resolved` (e.g. projects Tuist generates for remote packages) is affected. Without a base branch (`--changed-files`), all checkouts next to the changed `Package.resolved` are.
+
 ### 2. Build the dependency graph
 
 Going from the project to its dependencies, to its dependencies, to dependencies of the dependencies, ...
