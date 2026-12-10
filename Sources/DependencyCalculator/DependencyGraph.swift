@@ -19,36 +19,25 @@ extension PBXBuildFile {
             return []
         }
         
-        let paths: [String] = switch file {
+        // Resolve paths through the whole group chain and the source tree of every element:
+        // groups without a path (e.g. virtual groups) must not cut off the paths of their ancestors.
+        let paths: [Path] = switch file {
         case let group as PBXGroup:
-            group.children.compactMap { $0.path }
-        default:
-            if let path = file.path {
-                [path]
-            } else {
-                []
+            group.children.compactMap { child in
+                child.path.map { childPath in
+                    ((try? group.parent?.fullPath(sourceRoot: projectFolder)) ?? projectFolder) + childPath
+                }
             }
+        default:
+            ((try? file.fullPath(sourceRoot: projectFolder)) ?? nil).map { [$0] } ?? []
         }
-        
+
         guard paths.count > 0 else {
             logger.warning("File without paths: self=\(self), \n self.file=\(String(describing: file)), \n self.product=\(String(describing: product))")
             return []
         }
-        
-        var intermediatePath = Path()
 
-        var parent = file.parent
-
-        while parent?.path != nil {
-            if let parentPath = parent?.path {
-                intermediatePath = Path(parentPath) + intermediatePath
-            }
-            parent = parent?.parent
-        }
-
-        return paths.map {
-            projectFolder + intermediatePath + $0
-        }
+        return paths
     }
 }
 
