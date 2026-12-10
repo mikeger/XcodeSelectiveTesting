@@ -18,4 +18,24 @@ struct SelectiveTestingRemoteDependencyTests {
         let app = fixture.target("App", in: "App/App.xcodeproj")
         #expect(workspace.files[app]?.contains(fixture.root + "App/Sources/App/App.swift") == true)
     }
+
+    @Test
+    func targetLinkingPrebuiltXCFrameworkDependsOnTargetBuildingIt() async throws {
+        let fixture = try RemoteDependencyFixture()
+        defer { fixture.tearDown() }
+
+        let tool = try SelectiveTestingTool(baseBranch: nil,
+                                            basePath: fixture.workspacePath.string,
+                                            testPlans: [],
+                                            changedFiles: [(fixture.checkoutsPath + "RemoteLib/Sources/RemoteLib/RemoteLib.swift").string],
+                                            dryRun: true)
+
+        let result = try await tool.run()
+
+        #expect(result == Set([
+            fixture.target("RemoteLib", in: "Derived/RemoteLib/RemoteLib.xcodeproj"),
+            fixture.target("App", in: "App/App.xcodeproj"),
+            fixture.target("AppTests", in: "App/App.xcodeproj", testTarget: true)
+        ]))
+    }
 }

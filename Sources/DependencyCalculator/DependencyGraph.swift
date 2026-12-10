@@ -47,6 +47,15 @@ extension PBXNativeTarget {
             return true
         }
 
+        // A prebuilt .xcframework named after the target is a binary of this target
+        // (e.g. external dependencies precompiled by the Tuist binary cache)
+        let linkedPath = Path(productName)
+        if linkedPath.extension?.lowercased() == "xcframework" {
+            let binaryName = linkedPath.lastComponentWithoutExtension.lowercased()
+            let producedName = productNameWithExtension().map { Path($0).lastComponentWithoutExtension.lowercased() }
+            return binaryName == producedName || binaryName == name.lowercased()
+        }
+
         guard let ext = productType?.fileExtension else {
             return false
         }
@@ -364,10 +373,12 @@ extension WorkspaceInfo {
                 guard let path = file.file?.path else {
                     return
                 }
+                // Binaries may be referenced by absolute path (e.g. from a binary cache)
+                let productName = Path(path).lastComponent
 
                 for (proj, projPath) in allProjects {
                     for someTarget in proj.pbxproj.nativeTargets {
-                        if someTarget.canProduce(path) {
+                        if someTarget.canProduce(productName) {
                             dependsOn.insert(targetIdentity,
                                              dependOn: TargetIdentity.project(path: projPath, target: someTarget))
                         }
