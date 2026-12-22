@@ -196,6 +196,18 @@ Supported operating systems:
 
 Contributions are welcome. Consider checking existing issues and creating a new one if you plan to contribute.
 
+## Releasing (maintainers)
+
+Start the Release workflow on `main` with a new stable version, for example
+
+```sh
+gh workflow run release.yml --ref main -f version=0.17.1
+```
+
+Let the workflow create the tag and release. It builds the commit selected at dispatch, tests the universal binary on macOS 15 and 26, and verifies both uploads in a draft before publishing. The release notes include the SwiftPM checksum.
+
+If a runner times out or an upload fails, choose **Re-run failed jobs** on the same run. Only that run can resume its draft. If you need a different commit, discard the unpublished draft first and start a new run.
+
 ## License
 
 See LICENSE
