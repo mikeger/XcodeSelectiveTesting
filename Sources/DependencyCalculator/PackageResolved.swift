@@ -30,7 +30,8 @@ struct PackageResolved {
             guard let location = (pin["location"] ?? pin["repositoryURL"]) as? String else {
                 return nil
             }
-            let checkoutName = Path(location).lastComponentWithoutExtension
+            let repositoryName = Path(location).lastComponent
+            let checkoutName = repositoryName.lowercased().hasSuffix(".git") ? String(repositoryName.dropLast(4)) : repositoryName
             let identity = (pin["identity"] as? String) ?? checkoutName.lowercased()
             let state = (pin["state"] as? [String: Any] ?? [:]).compactMapValues { $0 is NSNull ? nil : "\($0)" }
 
@@ -46,7 +47,7 @@ struct PackageResolved {
 }
 
 public extension Git {
-    func changedPackageCheckouts(changedFiles: Set<Path>, baseRevision: String?) -> Set<Path> {
+    func changedPackageCheckouts(changedFiles: Set<Path>, baseRevision: String?, headRevision: String?) -> Set<Path> {
         var result = Set<Path>()
 
         for path in changedFiles where path.lastComponent == "Package.resolved" {
@@ -63,7 +64,14 @@ public extension Git {
             }
 
             do {
-                let current = try path.exists ? PackageResolved(contents: path.read()) : PackageResolved(pins: [])
+                let currentContents: String? = if let headRevision {
+                    try contents(of: path, at: headRevision)
+                } else if path.exists {
+                    try path.read()
+                } else {
+                    nil
+                }
+                let current = try currentContents.map(PackageResolved.init(contents:)) ?? PackageResolved(pins: [])
                 let base = try contents(of: path, at: baseRevision).map(PackageResolved.init(contents:)) ?? PackageResolved(pins: [])
                 let checkoutFolders = (try? checkouts.children()) ?? []
 

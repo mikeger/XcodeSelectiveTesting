@@ -130,8 +130,10 @@ public final class SelectiveTestingTool {
 
         // 3. Find affected targets
         let changesetBaseRevision = changedFiles.isEmpty ? (baseBranch ?? "HEAD") : nil
+        let changesetHeadRevision = changedFiles.isEmpty && baseBranch != nil ? "HEAD" : nil
         let changedPackageCheckouts = Git(path: basePath).changedPackageCheckouts(changedFiles: changeset,
-                                                                                  baseRevision: changesetBaseRevision)
+                                                                                  baseRevision: changesetBaseRevision,
+                                                                                  headRevision: changesetHeadRevision)
         if verbose { logger.info("Changed package checkouts: \(changedPackageCheckouts)") }
 
         let affectedTargets = workspaceInfo.affectedTargets(changedFiles: changeset,

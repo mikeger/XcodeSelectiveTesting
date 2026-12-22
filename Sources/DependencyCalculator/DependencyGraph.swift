@@ -48,6 +48,9 @@ extension PBXNativeTarget {
         // Prebuilt binary of this target, e.g. from the Tuist binary cache
         let linkedPath = Path(productName)
         if linkedPath.extension?.lowercased() == "xcframework" {
+            guard let productType, [.framework, .staticFramework, .staticLibrary, .dynamicLibrary].contains(productType) else {
+                return false
+            }
             let binaryName = linkedPath.lastComponentWithoutExtension.lowercased()
             let producedName = productNameWithExtension().map { Path($0).lastComponentWithoutExtension.lowercased() }
             return binaryName == producedName || binaryName == name.lowercased()
@@ -374,9 +377,9 @@ extension WorkspaceInfo {
 
                 for (proj, projPath) in allProjects {
                     for someTarget in proj.pbxproj.nativeTargets {
-                        if someTarget.canProduce(productName) {
-                            dependsOn.insert(targetIdentity,
-                                             dependOn: TargetIdentity.project(path: projPath, target: someTarget))
+                        let producer = TargetIdentity.project(path: projPath, target: someTarget)
+                        if producer != targetIdentity, someTarget.canProduce(productName) {
+                            dependsOn.insert(targetIdentity, dependOn: producer)
                         }
                     }
                 }

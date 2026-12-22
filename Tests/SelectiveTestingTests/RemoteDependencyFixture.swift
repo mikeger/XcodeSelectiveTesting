@@ -118,7 +118,7 @@ struct RemoteDependencyFixture {
     }
 }
 
-private extension RemoteDependencyFixture {
+extension RemoteDependencyFixture {
     struct TargetSpec {
         let name: String
         let productType: PBXProductType

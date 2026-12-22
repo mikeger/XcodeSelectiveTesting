@@ -36,4 +36,24 @@ struct PackageResolvedTests {
         #expect(changed.map(\.identity) == ["alamofire"])
         #expect(changed.map(\.checkoutName) == ["Alamofire"])
     }
+
+    @Test
+    func checkoutNameKeepsDotsOfRepositoryName() throws {
+        let resolved = try PackageResolved(contents: """
+        {
+          "object" : {
+            "pins" : [
+              { "package" : "Foo", "repositoryURL" : "https://example.com/org/Foo.swift",
+                "state" : { "branch" : null, "revision" : "aaa", "version" : "1.0.0" } },
+              { "package" : "Bar", "repositoryURL" : "https://example.com/org/Bar.swift.git",
+                "state" : { "branch" : null, "revision" : "bbb", "version" : "1.0.0" } }
+            ]
+          },
+          "version" : 1
+        }
+        """)
+
+        #expect(resolved.pins["foo.swift"]?.checkoutName == "Foo.swift")
+        #expect(resolved.pins["bar.swift"]?.checkoutName == "Bar.swift")
+    }
 }

@@ -73,11 +73,12 @@ public extension WorkspaceInfo {
 
     func indirectlyAffectedTargets(targets: Set<TargetIdentity>) -> Set<TargetIdentity> {
         var result = Set<TargetIdentity>()
+        var queue = Array(targets)
 
-        for targetAffected in targets {
-            let affected = dependencyStructure.affected(by: targetAffected)
-            let nextLevelAffected = indirectlyAffectedTargets(targets: affected)
-            result = result.union(affected).union(nextLevelAffected)
+        while let target = queue.popLast() {
+            for affected in dependencyStructure.affected(by: target) where result.insert(affected).inserted {
+                queue.append(affected)
+            }
         }
 
         return result
