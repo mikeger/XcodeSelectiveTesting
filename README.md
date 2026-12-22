@@ -48,7 +48,7 @@ Alternatively, you can use a prebuilt binary release of the tool distributed und
 
 ### Using Swift Package Manager
 
-Add `.package(url: "git@github.com:mikeger/XcodeSelectiveTesting", .upToNextMajor(from: "0.16.3"))` to your `Package.swift`'s `dependencies` section.
+Add `.package(url: "git@github.com:mikeger/XcodeSelectiveTesting", .upToNextMajor(from: "0.17.0"))` to your `Package.swift`'s `dependencies` section.
 
 Use SPM to run the command: `swift run xcode-selective-test`.
 
@@ -56,7 +56,7 @@ Alternatively, you can use a prebuilt binary release of the tool distributed und
 
 ### Using [Mint](https://github.com/yonaskolb/Mint)
 
-`mint install mikeger/XcodeSelectiveTesting@0.16.3`
+`mint install mikeger/XcodeSelectiveTesting@0.17.0`
 
 ### Manually
 
@@ -83,12 +83,12 @@ NB: This command assumes you have [jq](https://jqlang.github.io/jq/) tool instal
 
 Alternatively, you can use CLI to achieve the same result:
 
-1. Run `mint run mikeger/XcodeSelectiveTesting@0.16.3 YourWorkspace.xcworkspace --test-plan YourTestPlan.xctestplan`
+1. Run `mint run mikeger/XcodeSelectiveTesting@0.17.0 YourWorkspace.xcworkspace --test-plan YourTestPlan.xctestplan`
 2. Run tests normally, XcodeSelectiveTesting would modify your test plan according to the local changes
 
 To process multiple test plans, specify the `--test-plan` option multiple times:
 ```bash
-mint run mikeger/XcodeSelectiveTesting@0.16.3 YourWorkspace.xcworkspace \
+mint run mikeger/XcodeSelectiveTesting@0.17.0 YourWorkspace.xcworkspace \
   --test-plan TestPlan1.xctestplan \
   --test-plan TestPlan2.xctestplan
 ```
@@ -103,12 +103,12 @@ mint run mikeger/XcodeSelectiveTesting@0.16.3 YourWorkspace.xcworkspace \
 ### Use case: Xcode-based project, execute tests on the CI, with test plan
 
 1. Add code to install the tool
-2. Add a CI step before you execute your tests: `mint run mikeger/XcodeSelectiveTesting@0.16.3 YourWorkspace.xcworkspace --test-plan YourTestPlan.xctestplan --base-branch $PR_BASE_BRANCH`
+2. Add a CI step before you execute your tests: `mint run mikeger/XcodeSelectiveTesting@0.17.0 YourWorkspace.xcworkspace --test-plan YourTestPlan.xctestplan --base-branch $PR_BASE_BRANCH`
 3. Execute your tests
 
 To process multiple test plans on CI:
 ```bash
-mint run mikeger/XcodeSelectiveTesting@0.16.3 YourWorkspace.xcworkspace \
+mint run mikeger/XcodeSelectiveTesting@0.17.0 YourWorkspace.xcworkspace \
   --test-plan TestPlan1.xctestplan \
   --test-plan TestPlan2.xctestplan \
   --base-branch $PR_BASE_BRANCH
@@ -214,5 +214,6 @@ See LICENSE
 - [Steffen Matthischke](https://github.com/HeEAaD)
 - [Econa77](https://github.com/Econa77)
 - [edi-medibank](https://github.com/edi-medibank)
+- [Ernest0N](https://github.com/Ernest0-Production)
 
 If you like this product, consider donating to my hometown's charity project [Monsters Corporation](https://monstrov.org) 🤝
